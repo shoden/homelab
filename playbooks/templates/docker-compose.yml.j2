@@ -23,7 +23,7 @@ services:
       - nextcloud-network
 
   redis:
-    image: redis:8.12.0-alpine
+    image: redis:8.12.1-alpine
     container_name: {{ container_redis }}
     restart: unless-stopped
     command: redis-server --requirepass ${REDIS_PASSWORD}
@@ -243,7 +243,7 @@ services:
       - logs-network
 
   vector:
-    image: timberio/vector:0.62.0-debian
+    image: timberio/vector:0.63.0-debian
     container_name: {{ container_vector }}
     restart: unless-stopped
     command: ["--config", "/etc/vector/vector.yaml"]
