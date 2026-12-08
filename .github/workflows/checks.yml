@@ -1,0 +1,31 @@
+name: Checks
+
+# Cheap check that runs on EVERY pull request (no paths filter on purpose): Renovate only automerges a PR
+# once all its checks pass, and a PR with no checks at all (e.g. a mise.toml or workflow bump) never counts as
+# passed. It installs the Ansible version pinned in mise.toml, so an Ansible bump is actually exercised.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Ansible (version from mise.toml)
+        run: |
+          version=$(sed -n 's/^ansible = "\(.*\)"$/\1/p' mise.toml)
+          test -n "$version" || { echo "::error::no ansible version in mise.toml"; exit 1; }
+          pipx install --include-deps "ansible==$version"
+          ansible --version
+      - name: Syntax-check every playbook
+        run: |
+          for p in playbooks/*.yml; do
+            echo "::group::$p"
+            ansible-playbook -i inventory.example/dev "$p" --syntax-check
+            echo "::endgroup::"
+          done
