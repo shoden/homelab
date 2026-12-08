@@ -10,3 +10,17 @@ vulnerabilities:
       - "usr/local/bin/gosu"
     expired_at: 2027-02-24
     statement: gosu does not use crypto/tls (it only drops privileges and execs), not reachable
+  # linux-libc-dev only holds the kernel's header files (for compiling). A container runs on the host's kernel,
+  # never on its own, so kernel CVEs filed against this package are not reachable in an image; the host kernel is
+  # patched by apt. Debian 6.12.121-1 has the fix: drop these entries once the nextcloud and nginx-proxy-manager
+  # tags ship it (nextcloud 35.0.3 and nginx-proxy-manager 2.17.1, both 2026-11, still have 6.12.117/118).
+  - id: CVE-2026-139281
+    purls:
+      - "pkg:deb/debian/linux-libc-dev"
+    expired_at: 2027-03-01
+    statement: kernel CVE in the kernel headers package; containers use the host kernel, not reachable
+  - id: CVE-2026-143150
+    purls:
+      - "pkg:deb/debian/linux-libc-dev"
+    expired_at: 2027-03-01
+    statement: kernel CVE in the kernel headers package; containers use the host kernel, not reachable
