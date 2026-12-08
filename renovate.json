@@ -33,6 +33,16 @@
       "groupName": "container images"
     },
     {
+      "description": "mise installs CPython from prebuilt binaries (python-build-standalone) or pyenv definitions, which lag a CPython release by days: wait a week so the version is installable when the PR opens",
+      "matchManagers": [
+        "mise"
+      ],
+      "matchDepNames": [
+        "python"
+      ],
+      "minimumReleaseAge": "7 days"
+    },
+    {
       "description": "Non-major updates are merged by Renovate once all checks pass",
       "matchUpdateTypes": [
         "digest",
