@@ -66,7 +66,7 @@ jobs:
 
       # A private repository without GitHub Advanced Security cannot take SARIF: warn, do not fail the scan.
       - name: Upload the report to the Security tab
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         continue-on-error: true
         with:
           sarif_file: trivy-image.sarif
@@ -107,7 +107,7 @@ jobs:
           exit-code: '0'
 
       - name: Upload the report to the Security tab
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         continue-on-error: true
         with:
           sarif_file: trivy-fs.sarif
