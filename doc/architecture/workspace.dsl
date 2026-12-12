@@ -16,7 +16,7 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
         # --- External systems -----------------------------------------------------------------
         letsencrypt = softwareSystem "Let's Encrypt" "Issues the TLS certificate (DNS-01 challenge)." "External"
         ovh = softwareSystem "OVH DNS" "Holds the domain's DNS zone; receives the DNS-01 challenge records." "External"
-        telegram = softwareSystem "Telegram" "Receives deploy audit messages and monitoring alerts." "External"
+        telegram = softwareSystem "Telegram" "Receives deploy audit messages, monitoring alerts and the list of commits prod has not deployed yet." "External"
         github = softwareSystem "GitHub / Renovate" "Hosts the repository; Renovate proposes container image updates." "External"
         secretspec = softwareSystem "SecretSpec" "Credential store on the control machine, one profile per environment." "External"
 
@@ -29,6 +29,7 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
             nodeExporter = container "nextcloud-node-exporter" "Host metrics on port 9100 (host network)." "node-exporter" "Optional"
             vector = container "nextcloud-vector" "Ships journald and container logs; disk buffer, HTTPS + basic auth." "Vector" "Optional"
             dockerProxy = container "nextcloud-docker-proxy" "Read-only Docker socket proxy (CONTAINERS=1) on an internal network, so Vector can read container logs." "tecnativa/docker-socket-proxy" "Optional"
+            updateCheck = container "nextcloud-update-check" "On a cron schedule (update_check_cron): compares the deployed commit with the head of main on GitHub and sends the pending commits to Telegram, once per new head (update_check_enabled, prod by default)." "cron, systemd, Python" "Optional"
             unit = container "nextcloud-stack.service" "systemd oneshot unit: docker-compose up -d at boot, down at shutdown. Restarted by a deploy only if its config changed." "systemd, docker-compose" "Lifecycle"
 
             user -> proxy "Browses and syncs" "HTTPS 443"
@@ -92,6 +93,9 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
         tooling.playbooks -> hub.grafana "Provisions dashboards and data sources" "Files over SSH"
         tooling.playbooks -> hub.alertmanager "Provisions configuration" "Files over SSH"
         tooling.playbooks -> telegram "Deploy OK / FAILED" "HTTPS"
+        tooling.playbooks -> stack.updateCheck "Installs, with the deployed commit" "SSH, sudo"
+        stack.updateCheck -> github "Reads the branch head and compares it with the deployed commit" "HTTPS API"
+        stack.updateCheck -> telegram "Commits not deployed yet" "HTTPS"
         tooling.e2eTests -> stack.proxy "Logs in, uploads, checks WebDAV, deletes" "HTTPS"
 
         stack.proxy -> letsencrypt "Requests certificate" "ACME"
@@ -119,6 +123,7 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
                     containerInstance stack.dockerProxy
                 }
                 infrastructureNode "nextcloud-stack.service" "Starts the stack at boot." "systemd"
+                containerInstance stack.updateCheck
             }
             deploymentNode "Monitoring hub host" "The dev host. Receives this host's metrics and logs." "Linux" {
                 infrastructureNode "Monitoring hub" "Victoria-metrics scrapes this host; Vector ships logs to victoria-logs." "see the dev environment"

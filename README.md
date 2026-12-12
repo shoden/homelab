@@ -207,6 +207,16 @@ The HSTS header comes from `apache-hsts.conf`, which is mounted read-only into t
 
 When it finishes, successfully or not, it sends a Telegram message (if the `TELEGRAM_*` secrets are set). The message lists the commits that are new on that host since its last successful deploy, which the host records in `/opt/nextcloud/deployed-commit`. At most `deploy_audit_max_commits` (20) are listed. The first deploy with this feature, and the first after `clean_install`, have no record to compare with. A failed deploy does not update it, so the next one lists those commits again; `restore.yml` does not update it either.
 
+### Update check: is prod behind GitHub?
+
+In prod (`update_check_enabled`, by default the environments in `deploy_main_only_envs`), `deploy.yml` also installs a cron job, `/etc/cron.d/nextcloud-update-check`. On the schedule in `update_check_cron` (a cron expression, default `7 * * * *`: every hour at minute 7) it compares the host's `deployed-commit` with the head of `main` on GitHub and, when there are commits that are not deployed yet (for example Renovate PRs that were automerged), sends their list to Telegram with a link to the comparison. It reports each new head of `main` once: no repeat until another commit lands on `main`, and nothing after you deploy the latest one. It runs on the host itself (no control machine needed), uses GitHub's unauthenticated API (the repository must be public) and needs `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` in the prod profile. Settings: `update_check_*` in `playbooks/group_vars/all/defaults.yml`; `update_check_enabled: false` in the inventory removes it.
+
+```bash
+cat /etc/cron.d/nextcloud-update-check                    # schedule
+sudo systemctl start nextcloud-update-check.service      # check now
+journalctl -u nextcloud-update-check.service             # what it found
+```
+
 ## HTTPS / Nginx Proxy Manager
 
 Each application is served on its own subdomain, over HTTPS only. Nginx Proxy Manager (NPM) terminates TLS and forwards to the containers over the internal `nextcloud-network`. `deploy.yml` sets up the certificate and the proxy hosts for you through NPM's API (see below); you only create the DNS records and the OVH API credentials.

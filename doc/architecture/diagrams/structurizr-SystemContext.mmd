@@ -8,15 +8,23 @@ graph LR
     style 2 fill:#1f4e79,stroke:#153654,color:#ffffff
     3["<div style='font-weight: bold'>Let's Encrypt</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Issues the TLS certificate<br />(DNS-01 challenge).</div>"]
     style 3 fill:#8a8f98,stroke:#60646a,color:#ffffff
-    35["<div style='font-weight: bold'>Deployment tooling</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Ansible project that deploys<br />and operates the stacks over<br />SSH.</div>"]
-    style 35 fill:#2b6cb0,stroke:#1e4b7b,color:#ffffff
+    36["<div style='font-weight: bold'>Deployment tooling</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Ansible project that deploys<br />and operates the stacks over<br />SSH.</div>"]
+    style 36 fill:#2b6cb0,stroke:#1e4b7b,color:#ffffff
     4["<div style='font-weight: bold'>OVH DNS</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Holds the domain's DNS zone;<br />receives the DNS-01 challenge<br />records.</div>"]
     style 4 fill:#8a8f98,stroke:#60646a,color:#ffffff
+    5["<div style='font-weight: bold'>Telegram</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Receives deploy audit<br />messages, monitoring alerts<br />and the list of commits prod<br />has not deployed yet.</div>"]
+    style 5 fill:#8a8f98,stroke:#60646a,color:#ffffff
+    6["<div style='font-weight: bold'>GitHub / Renovate</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Hosts the repository;<br />Renovate proposes container<br />image updates.</div>"]
+    style 6 fill:#8a8f98,stroke:#60646a,color:#ffffff
     8["<div style='font-weight: bold'>Nextcloud stack</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Nextcloud with its database,<br />cache and TLS proxy, plus the<br />host's monitoring and log<br />agents. One instance per<br />environment.</div>"]
     style 8 fill:#2b6cb0,stroke:#1e4b7b,color:#ffffff
 
+    6-. "<div>Renovate opens pull requests<br />for image tags</div><div style='font-size: 70%'>[Pull request]</div>" .->36
     2-. "<div>Browses and syncs</div><div style='font-size: 70%'>[HTTPS 443]</div>" .->8
-    35-. "<div>Installs, restarts, stops</div><div style='font-size: 70%'>[SSH, sudo]</div>" .->8
+    36-. "<div>Installs, restarts, stops</div><div style='font-size: 70%'>[SSH, sudo]</div>" .->8
+    36-. "<div>Deploy OK / FAILED</div><div style='font-size: 70%'>[HTTPS]</div>" .->5
+    8-. "<div>Reads the branch head and<br />compares it with the deployed<br />commit</div><div style='font-size: 70%'>[HTTPS API]</div>" .->6
+    8-. "<div>Commits not deployed yet</div><div style='font-size: 70%'>[HTTPS]</div>" .->5
     8-. "<div>Requests certificate</div><div style='font-size: 70%'>[ACME]</div>" .->3
     8-. "<div>DNS-01 challenge records</div><div style='font-size: 70%'>[HTTPS API]</div>" .->4
 

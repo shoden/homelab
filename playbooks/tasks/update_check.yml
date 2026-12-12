@@ -1,0 +1,98 @@
+---
+# Update check (update_check_enabled, by default the deploy_main_only_envs, i.e. prod): an /etc/cron.d entry on the
+# host starts a oneshot systemd service, which runs files/update_check.py, at update_check_cron (a cron expression).
+# It compares the host's deploy_commit_file with the head of update_check_branch on GitHub and sends the pending commits to Telegram, once per new head (it remembers the head
+# it reported in its StateDirectory, /var/lib/<unit>/). Runs as a DynamicUser; the settings file with the Telegram
+# token is read by systemd as root. Included by deploy.yml (settings checked there, "Check the update check settings").
+# Cron only starts the unit, so the run keeps its sandboxing and its output goes to the journal.
+# Disabled: the cron entry, the unit, the script and its settings are removed.
+- name: Install cron (it schedules the update check)
+  apt:
+    name: cron
+    state: present
+  when: update_check_enabled | bool
+
+- name: Install the update check script
+  copy:
+    src: update_check.py
+    dest: "{{ update_check_script }}"
+    mode: "0755"
+  when: update_check_enabled | bool
+
+# no_log: it holds the Telegram token
+- name: Install the update check settings
+  copy:
+    content: |
+      REPO={{ update_check_repo }}
+      BRANCH={{ update_check_branch }}
+      ENVIRONMENT={{ stack_env }}
+      DEPLOY_COMMIT_FILE={{ deploy_commit_file }}
+      STATE_FILE=/var/lib/{{ update_check_unit }}/notified-commit
+      MAX_COMMITS={{ deploy_audit_max_commits }}
+      TELEGRAM_BOT_TOKEN={{ telegram_bot_token }}
+      TELEGRAM_CHAT_ID={{ telegram_chat_id }}
+    dest: "{{ update_check_env_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: "{{ not (npm_debug | default(false) | bool) }}"
+  when: update_check_enabled | bool
+
+- name: Install the update check service
+  copy:
+    content: |
+      [Unit]
+      Description=Tell Telegram when {{ stack_env }} is behind {{ update_check_repo }}@{{ update_check_branch }}
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      Type=oneshot
+      EnvironmentFile={{ update_check_env_file }}
+      ExecStart=/usr/bin/python3 -I {{ update_check_script }}
+      DynamicUser=yes
+      StateDirectory={{ update_check_unit }}
+      ProtectSystem=strict
+      ProtectHome=yes
+      PrivateTmp=yes
+      NoNewPrivileges=yes
+    dest: "/etc/systemd/system/{{ update_check_unit }}.service"
+    mode: "0644"
+  register: update_check_service_file
+  when: update_check_enabled | bool
+
+- name: Reload systemd (update check service changed)
+  systemd:
+    daemon_reload: true
+  when: update_check_service_file is changed
+
+# --no-block: cron does not wait for the check; a run still going when the next one is due is not started twice
+- name: Schedule the update check
+  copy:
+    content: |
+      # Managed by Ansible (homelab deploy.yml, update_check_cron)
+      SHELL=/bin/sh
+      PATH=/usr/sbin:/usr/bin:/sbin:/bin
+      {{ update_check_cron }} root systemctl start --no-block {{ update_check_unit }}.service
+    dest: "{{ update_check_cron_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: update_check_enabled | bool
+
+- name: Remove the update check (update check disabled)
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ update_check_cron_file }}"
+    - "/etc/systemd/system/{{ update_check_unit }}.service"
+    - "{{ update_check_env_file }}"
+    - "{{ update_check_script }}"
+  register: update_check_removed
+  when: not (update_check_enabled | bool)
+
+- name: Reload systemd (update check removed)
+  systemd:
+    daemon_reload: true
+  when: update_check_removed is changed

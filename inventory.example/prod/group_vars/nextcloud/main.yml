@@ -15,4 +15,6 @@ with_log_shipper: true
 logs_hub_url: https://192.168.1.10:9428
 
 # Optional overrides (defaults live in playbooks/group_vars/all/defaults.yml)
+# update_check_enabled: false             # Telegram notice when prod is behind main on GitHub (on by default here)
+# update_check_cron: "7 */6 * * *"          # when to check (cron expression; default every hour at minute 7)
 # timezone: Europe/Madrid

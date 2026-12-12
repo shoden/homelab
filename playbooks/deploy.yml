@@ -122,6 +122,26 @@
           when: with_monitoring_hub | bool
           tags: always
 
+        # the values end up in a systemd EnvironmentFile, GitHub API URLs and /etc/cron.d
+        - name: Check the update check settings
+          assert:
+            that:
+              - update_check_repo is match('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
+              - update_check_branch is match('^[A-Za-z0-9_./-]+$')
+              - update_check_cron is match('^(@(hourly|daily|weekly|monthly|yearly|annually)|[0-9A-Za-z*/,-]+( +[0-9A-Za-z*/,-]+){4})$')
+              - telegram_bot_token is match('^[0-9]+:[A-Za-z0-9_-]+$')
+              - telegram_chat_id is match('^-?[0-9]+$')
+            fail_msg: >-
+              The update check (update_check_enabled, on for {{ deploy_main_only_envs | join(', ') }}) needs
+              TELEGRAM_BOT_TOKEN (like 123456:ABC-def) and TELEGRAM_CHAT_ID (a number) in SecretSpec
+              (`secretspec set <NAME> --profile {{ stack_env }}`) and a GitHub repository: an origin remote on
+              GitHub or update_check_repo (owner/name), and update_check_cron must be a cron expression (5 fields,
+              e.g. "7 * * * *", or @hourly/@daily/...) in inventory/{{ stack_env }}/group_vars/nextcloud/main.yml.
+              Set update_check_enabled: false there to turn it off.
+            quiet: true
+          when: update_check_enabled | bool
+          tags: always
+
         - name: Check the log shipper settings
           assert:
             that:
@@ -401,6 +421,9 @@
               docker exec -u www-data {{ container_app }} php occ "$@"
             dest: "{{ occ_helper }}"
             mode: '0755'
+
+        - name: Set up the update check (Telegram when the host is behind GitHub)
+          include_tasks: tasks/update_check.yml
 
         - name: Wait for Nextcloud to finish starting (copying files, upgrading)
           include_tasks: tasks/wait_nextcloud.yml

@@ -133,6 +133,23 @@ deploy_commit_file: "{{ nextcloud_base_dir }}/deployed-commit"
 # deploy_audit_max_commits: commits listed in the Telegram message before "and N more" (a message holds 4096 characters)
 deploy_audit_max_commits: 20
 
+# --- Update check (tasks/update_check.yml) ---------------------------------------------------------------------
+# A cron job on the host compares deploy_commit_file with the head of update_check_branch on GitHub and sends the
+# commits not deployed yet to Telegram (once per new head: no repeat until the branch moves again). On by default for
+# the environments that only deploy deploy_default_branch (prod); needs TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID in their
+# profile and a public GitHub repository (unauthenticated API, 60 requests an hour; each check makes one or two).
+update_check_enabled: "{{ stack_env in deploy_main_only_envs }}"
+update_check_branch: "{{ deploy_default_branch }}"
+# owner/name on GitHub; by default the origin remote of the checkout you deploy from (tasks/git_state.yml)
+update_check_repo: "{{ deploy_git_url | default('') | regex_replace('^https://github\\.com/', '') }}"
+# When to check: a cron expression (5 fields: minute hour day-of-month month day-of-week, or @hourly, @daily, ...),
+# written to update_check_cron_file. Default: every hour at minute 7 (off the full hour, when many jobs hit GitHub).
+update_check_cron: "7 * * * *"
+update_check_cron_file: "/etc/cron.d/{{ update_check_unit }}"
+update_check_unit: "{{ stack_name }}-update-check"
+update_check_script: "/usr/local/bin/{{ update_check_unit }}"
+update_check_env_file: "/etc/{{ update_check_unit }}.env"
+
 # --- Nginx Proxy Manager, configured through its API by tasks/npm.yml (only when with_proxy) ------------------
 # Required in the inventory (no defaults): npm_certificate_domains (comma separated, e.g.
 # "dev.example.org,*.dev.example.org": one Let's Encrypt certificate for all of them), and proxy_domain. nextcloud_domain is the Nextcloud proxy host.
