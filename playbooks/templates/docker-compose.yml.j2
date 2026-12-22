@@ -124,7 +124,7 @@ services:
 {% if with_monitoring_hub | bool %}
 
   victoria-metrics:
-    image: victoriametrics/victoria-metrics:v1.158.0
+    image: victoriametrics/victoria-metrics:v1.159.0
     container_name: {{ container_metrics }}
     restart: unless-stopped
     command:
@@ -155,7 +155,7 @@ services:
       - nextcloud-network
 
   vmalert:
-    image: victoriametrics/vmalert:v1.158.0
+    image: victoriametrics/vmalert:v1.159.0
     container_name: {{ container_vmalert }}
     restart: unless-stopped
     command:
@@ -172,7 +172,7 @@ services:
       - nextcloud-network
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     container_name: {{ container_grafana }}
     restart: unless-stopped
     environment:
@@ -243,7 +243,7 @@ services:
       - logs-network
 
   vector:
-    image: timberio/vector:0.63.0-debian
+    image: timberio/vector:0.64.0-debian
     container_name: {{ container_vector }}
     restart: unless-stopped
     command: ["--config", "/etc/vector/vector.yaml"]
