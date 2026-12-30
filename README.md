@@ -379,8 +379,9 @@ Configuration is in `renovate.json`:
 **Running it yourself** (needs Docker):
 
 ```bash
-./renovate.sh --local          # dry run: lists the updates found, changes nothing, no token needed
-RENOVATE_TOKEN=... ./renovate.sh   # open/update the PRs on GitHub from your machine
+./run.sh renovate --local          # dry run: lists the updates found, changes nothing, no token needed
+RENOVATE_TOKEN=... ./run.sh renovate   # open/update the PRs on GitHub from your machine
+# (./run.sh renovate runs ./renovate.sh, which you can also call directly)
 ```
 
 ## Security notes

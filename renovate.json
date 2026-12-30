@@ -3,9 +3,7 @@
   "extends": [
     "config:recommended"
   ],
-  "dependencyDashboard": {
-    "enabled": true
-  },
+  "dependencyDashboard": true,
   "docker-compose": {
     "managerFilePatterns": [
       "/(^|/)(?:docker-)?compose[^/]*\\.ya?ml(?:\\.j2)?$/"

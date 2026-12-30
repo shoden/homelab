@@ -3,6 +3,7 @@
 #   ./run.sh deploy.yml prod          playbooks are found in playbooks/ ("deploy.yml", "deploy" or a path)
 #   ./run.sh deploy dev --check       the environment is a directory of inventory/ (prod, dev, ...)
 #   ./run.sh release_branch           release a branch: dev, merge into main, prod (see release_branch.sh)
+#   ./run.sh renovate [--local]       run Renovate in Docker; --local is a dry run (see renovate.sh)
 # Without a playbook (or when the first argument is an option, e.g. ./run.sh -e run_repair=true) you pick
 # one with fzf, if fzf and yq are installed. Without an environment you pick one the same way, unless
 # inventory/ has only one.
@@ -32,11 +33,6 @@ require_picker() {
   fi
 }
 
-if ! command -v secretspec >/dev/null 2>&1; then
-  echo "Error: secretspec is not installed (credentials come from it, see secretspec.toml and https://secretspec.dev)." >&2
-  exit 1
-fi
-
 # ---- playbook -------------------------------------------------------------------------------------
 if [ $# -eq 0 ] || [[ "$1" == -* ]]; then
   require_picker "you need to pass a playbook. Available: $(available)" yq
@@ -45,6 +41,7 @@ if [ $# -eq 0 ] || [[ "$1" == -* ]]; then
       printf '%s|- %s\n' "$(basename "$f" .yml)" "$(yq -r '.[0].name' "$f")"
     done
     printf '%s|- %s\n' release_branch "Release a branch: dev, merge into main, push, prod"
+    printf '%s|- %s\n' renovate "Run Renovate (renovate --local: dry run, lists the updates)"
     } | column -t -s '|' | fzf --prompt='playbook> ' --cycle --height=40% --reverse \
       --header='Enter: run   Esc: cancel' || true)
   if [ -z "$selected" ]; then
@@ -57,9 +54,17 @@ else
   shift
 fi
 
-# not a playbook: a workflow of several deploys, in its own script
-if [ "$playbook" = release_branch ]; then
-  exec ./release_branch.sh "$@"
+# not a playbook: commands with their own script
+case "$playbook" in
+  # a workflow of several deploys
+  release_branch) exec ./release_branch.sh "$@" ;;
+  # dependency updates; no environment or secrets (a real run needs RENOVATE_TOKEN, --local does not)
+  renovate) exec ./renovate.sh "$@" ;;
+esac
+
+if ! command -v secretspec >/dev/null 2>&1; then
+  echo "Error: secretspec is not installed (credentials come from it, see secretspec.toml and https://secretspec.dev)." >&2
+  exit 1
 fi
 
 # playbooks live in playbooks/; accept "deploy.yml", "deploy" or a path

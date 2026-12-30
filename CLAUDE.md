@@ -18,12 +18,12 @@ Homelab: a flat (no roles) Ansible project for self-hosted services. It deploys 
 ./run.sh release_branch   # pick a branch (fzf), rebase on main, deploy to dev + e2e, push the rebased branch (--force-with-lease, so its PR shows as merged), ff-merge into main, push main, deploy to prod (release_branch.sh)
 ./run.sh e2e.yml dev      # run only the Playwright end-to-end test against a deployed environment (deploy.yml runs it as its last step; --skip-tags e2e skips it)
 ./run.sh deploy.yml dev --check --diff    # dry run
-./renovate.sh --local     # dry run of Renovate in Docker: shows which image updates it would propose
+./run.sh renovate --local # dry run of Renovate in Docker (renovate.sh): shows which image updates it would propose; without --local it opens/updates the PRs (needs RENOVATE_TOKEN)
 ansible-playbook -i inventory/dev playbooks/deploy.yml --syntax-check
 ./run.sh deploy.yml dev -e clean_install=true   # WIPES that environment's base dir and all its volumes
 ```
 
-`run.sh` uses `inventory/<environment>` (or `$INVENTORY`) and runs the playbook inside `secretspec run --profile <environment> --` (profile = environment name, or `$SECRETSPEC_PROFILE`/the inventory dir name with `$INVENTORY`), which injects the credentials from `secretspec.toml` as environment variables. With no environment argument it asks (fzf), or takes the only one; it refuses the old single-environment `inventory/hosts.ini` layout. Plain `ansible-playbook` needs `secretspec run --profile <environment> -- ` in front and `-i inventory/<environment>` (`ansible.cfg` has no default inventory on purpose: a directory of environments would load all of them at once).
+`run.sh` uses `inventory/<environment>` (or `$INVENTORY`) and runs the playbook inside `secretspec run --profile <environment> --` (profile = environment name, or `$SECRETSPEC_PROFILE`/the inventory dir name with `$INVENTORY`), which injects the credentials from `secretspec.toml` as environment variables. `release_branch` and `renovate` are not playbooks: `run.sh` hands them (with the rest of the arguments) to `release_branch.sh` / `renovate.sh`, before its SecretSpec check. With no environment argument it asks (fzf), or takes the only one; it refuses the old single-environment `inventory/hosts.ini` layout. Plain `ansible-playbook` needs `secretspec run --profile <environment> -- ` in front and `-i inventory/<environment>` (`ansible.cfg` has no default inventory on purpose: a directory of environments would load all of them at once).
 
 On the target host, `<stack name>-occ <args>` (prod: `nextcloud-occ`, installed by `deploy.yml`) wraps `docker exec -u www-data <app container> php occ`.
 
