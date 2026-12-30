@@ -1,0 +1,17 @@
+{
+  "name": "resetdates",
+  "private": true,
+  "description": "Nextcloud Files action \"Reset dates\" (deployed by playbooks/tasks/reset_dates_app.yml)",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --format=esm --target=es2022 --minify --legal-comments=none --outfile=js/resetdates-main.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@nextcloud/auth": "^2.6.0",
+    "@nextcloud/event-bus": "^3.3.3",
+    "@nextcloud/files": "^4.2.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.0"
+  }
+}

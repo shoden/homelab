@@ -60,6 +60,8 @@
     NEXTCLOUD_TEST_PASSWORD: "{{ nextcloud_test_password }}"
     E2E_HEADED: "{{ '1' if e2e_headed | bool else '' }}"
     E2E_SLOW_MO: "{{ e2e_slow_mo }}"
+    # the Reset dates test only runs where the app is installed
+    E2E_RESET_DATES: "{{ '1' if with_reset_dates_app | bool else '' }}"
   register: e2e_result
   failed_when: false
   changed_when: false
@@ -98,7 +100,7 @@
   vars:
     telegram_text: >-
       E2E FAILED ({{ stack_env }}): Nextcloud at https://{{ nextcloud_domain }} does not work as a user would
-      use it (login, upload, delete). Run: ./run.sh e2e.yml {{ stack_env }}
+      use it (login, upload, delete{{ ', reset dates' if with_reset_dates_app | bool else '' }}). Run: ./run.sh e2e.yml {{ stack_env }}
   when:
     - e2e_result.rc != 0
     - e2e_telegram_alert | bool
@@ -111,4 +113,4 @@
          + (e2e_result.stdout_lines | default([]) | reject('equalto', '') | list)[-25:]
          + (e2e_result.stderr_lines | default([]) | reject('equalto', '') | list)[-10:]
          + ['Screenshot and page snapshot (error-context.md): ' ~ (e2e_dir | realpath) ~ '/test-results'] }}
-    success_msg: "End-to-end test passed: logged in as {{ nextcloud_test_user }}, uploaded and deleted a file."
+    success_msg: "End-to-end test passed: logged in as {{ nextcloud_test_user }}, uploaded and deleted a file{{ ', reset the dates of a folder' if with_reset_dates_app | bool else '' }}."

@@ -6,6 +6,10 @@ e2e/node_modules/
 e2e/test-results/
 e2e/playwright-report/
 
+# Reset dates Nextcloud app: npm packages and the built script (deploy.yml builds it)
+nextcloud-apps/resetdates/node_modules/
+nextcloud-apps/resetdates/js/
+
 # TLS certificate and key of the logs (created by deploy.yml)
 certs/
 

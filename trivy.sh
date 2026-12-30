@@ -3,7 +3,7 @@
 #   ./trivy.sh list      the container images pinned in playbooks/templates/docker-compose.yml.j2, one per line
 #   ./trivy.sh images    scan those images (pulls them from their registries, no local Docker images needed)
 #   ./trivy.sh image REF scan one image, e.g. ./trivy.sh image redis:8.10.3-alpine
-#   ./trivy.sh fs        scan the repository files: the npm lockfile in e2e/ and leaked secrets
+#   ./trivy.sh fs        scan the repository files: the npm lockfiles (e2e/, nextcloud-apps/) and leaked secrets
 #   ./trivy.sh           images and fs
 # Every finding is reported; the exit code is 1 only if a CRITICAL vulnerability that has a fix (or a CRITICAL
 # secret) is found. Accepted findings go in .trivyignore.yaml (with a reason and an expiry date).
@@ -39,7 +39,7 @@ scan() {
 	local extra=()
 	if [ "$kind" = fs ]; then
 		# --include-dev-deps: everything in e2e/ (Playwright) is a devDependency, which Trivy skips by default
-		extra=(--scanners vuln,secret --include-dev-deps --skip-dirs .git,e2e/node_modules,e2e/test-results,inventory,certs)
+		extra=(--scanners vuln,secret --include-dev-deps --skip-dirs .git,e2e/node_modules,e2e/test-results,nextcloud-apps/resetdates/node_modules,inventory,certs)
 	else
 		extra=(--scanners vuln)
 	fi

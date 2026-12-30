@@ -24,6 +24,7 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
         stack = softwareSystem "Nextcloud stack" "Nextcloud with its database, cache and TLS proxy, plus the host's monitoring and log agents. One instance per environment." {
             proxy = container "nextcloud-proxy" "TLS-terminating reverse proxy (80/443, admin UI on 81). Configured through its REST API by deploy.yml." "Nginx Proxy Manager" "Optional,Proxy"
             app = container "nextcloud-app" "Nextcloud; readiness is status.php." "Nextcloud (Apache)"
+            resetDates = container "resetdates app" "Custom Nextcloud app in custom_apps (nextcloud-apps/resetdates): a Reset dates entry in the Files menu that sets the creation and modification dates of a file, or of a folder and everything in it, to now (with_reset_dates_app)." "Nextcloud app, TypeScript" "Optional"
             db = container "nextcloud-mariadb" "Nextcloud's database; also holds the proxy's configuration." "MariaDB" "Database"
             redis = container "nextcloud-redis" "File locking and sessions." "Redis" "Database"
             nodeExporter = container "nextcloud-node-exporter" "Host metrics on port 9100 (host network)." "node-exporter" "Optional"
@@ -38,6 +39,8 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
             app -> redis "Locks and sessions" "Redis"
             proxy -> db "Stores its config" "SQL"
             vector -> dockerProxy "Reads container logs" "HTTP, logs-network"
+            user -> resetDates "Clicks Reset dates" "Files app, browser"
+            resetDates -> app "Sets the dates, recursively for folders" "WebDAV PROPPATCH/PROPFIND"
         }
 
         # --- Monitoring hub: only the hub environment (dev), with_monitoring_hub -----------------
@@ -64,7 +67,8 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
                 lifecycle = component "Stack lifecycle" "Pulls images, (re)starts the systemd unit, waits for Nextcloud (status.php)." "systemd, wait_nextcloud.yml"
                 npmTasks = component "Proxy and certificate" "Idempotently creates the Let's Encrypt certificate and proxy hosts through NPM's REST API." "npm.yml, npm_proxy_host.yml"
                 settings = component "Nextcloud settings" "config:system read-then-write, test account, optional repair and index jobs." "occ, repair_nextcloud.yml"
-                e2e = component "End-to-end test" "Playwright (Chromium): log in, upload, check over WebDAV, delete. Runs only if something relevant changed." "e2e.yml"
+                resetDatesTasks = component "Reset dates app" "Builds the app's script on the control machine (esbuild), copies the app into custom_apps and enables it; occ upgrade for a new app version." "reset_dates_app.yml"
+                e2e = component "End-to-end test" "Playwright (Chromium): log in, upload, check over WebDAV, delete; Reset dates on a folder. Runs only if something relevant changed." "e2e.yml"
                 audit = component "Deploy audit" "Keeps the deployed commit on the host. Sends deploy OK / FAILED (commit linked to GitHub, branch if not main, new commits, failed task) to Telegram. Only main can be deployed to prod." "audit_deploy.yml, telegram_notify.yml"
             }
             e2eTests = container "Playwright project" "Browser test of the deployed environment (e2e/)." "Playwright, Chromium"
@@ -77,7 +81,8 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
             playbooks.render -> playbooks.lifecycle "Then"
             playbooks.lifecycle -> playbooks.npmTasks "Then"
             playbooks.npmTasks -> playbooks.settings "Then"
-            playbooks.settings -> playbooks.e2e "Then"
+            playbooks.settings -> playbooks.resetDatesTasks "Then"
+            playbooks.resetDatesTasks -> playbooks.e2e "Then"
             playbooks.e2e -> playbooks.audit "Then"
             playbooks.e2e -> e2eTests "Runs on the control machine"
             playbooks.render -> logsTls "Generates"
@@ -89,6 +94,7 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
         tooling.playbooks -> stack.app "occ commands, maintenance mode, backup, restore" "docker exec over SSH"
         tooling.playbooks -> stack.db "Dumps and restores" "docker exec over SSH"
         tooling.playbooks -> stack.proxy "Creates certificate and proxy hosts" "REST API"
+        tooling.playbooks -> stack.resetDates "Builds, copies into custom_apps, enables" "SSH, occ"
         tooling.playbooks -> tooling.backups "Writes and prunes" "SSH"
         tooling.playbooks -> hub.grafana "Provisions dashboards and data sources" "Files over SSH"
         tooling.playbooks -> hub.alertmanager "Provisions configuration" "Files over SSH"
@@ -116,6 +122,7 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
                 deploymentNode "Docker" "All containers on the nextcloud-network bridge (logs-network for the socket proxy)." "docker-compose" {
                     containerInstance stack.proxy
                     containerInstance stack.app
+                    containerInstance stack.resetDates
                     containerInstance stack.db
                     containerInstance stack.redis
                     containerInstance stack.nodeExporter
@@ -135,6 +142,7 @@ workspace "Homelab" "Self-hosted Nextcloud stack with monitoring and logging, de
                 deploymentNode "Docker" "All containers on the nextcloud-network bridge (logs-network for the socket proxy)." "docker-compose" {
                     containerInstance stack.proxy
                     containerInstance stack.app
+                    containerInstance stack.resetDates
                     containerInstance stack.db
                     containerInstance stack.redis
                     containerInstance stack.nodeExporter

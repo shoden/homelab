@@ -4,45 +4,48 @@ graph LR
   subgraph diagram ["Deployment View: prod"]
     style diagram fill:#ffffff,stroke:#ffffff
 
-    subgraph 113 ["Prod host"]
-      style 113 fill:#ffffff,stroke:#444444,color:#444444
+    subgraph 120 ["Prod host"]
+      style 120 fill:#ffffff,stroke:#444444,color:#444444
 
-      subgraph 114 ["Docker"]
-        style 114 fill:#ffffff,stroke:#444444,color:#444444
+      subgraph 121 ["Docker"]
+        style 121 fill:#ffffff,stroke:#444444,color:#444444
 
-        115["<div style='font-weight: bold'>nextcloud-proxy</div><div style='font-size: 70%; margin-top: 0px'>[Container: Nginx Proxy Manager]</div><div style='font-size: 80%; margin-top:10px'>TLS-terminating reverse proxy<br />(80/443, admin UI on 81).<br />Configured through its REST<br />API by deploy.yml.</div>"]
-        style 115 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-        116["<div style='font-weight: bold'>nextcloud-app</div><div style='font-size: 70%; margin-top: 0px'>[Container: Nextcloud (Apache)]</div><div style='font-size: 80%; margin-top:10px'>Nextcloud; readiness is<br />status.php.</div>"]
-        style 116 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-        118[("<div style='font-weight: bold'>nextcloud-mariadb</div><div style='font-size: 70%; margin-top: 0px'>[Container: MariaDB]</div><div style='font-size: 80%; margin-top:10px'>Nextcloud's database; also<br />holds the proxy's<br />configuration.</div>")]
-        style 118 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-        121[("<div style='font-weight: bold'>nextcloud-redis</div><div style='font-size: 70%; margin-top: 0px'>[Container: Redis]</div><div style='font-size: 80%; margin-top:10px'>File locking and sessions.</div>")]
-        style 121 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-        123["<div style='font-weight: bold'>nextcloud-node-exporter</div><div style='font-size: 70%; margin-top: 0px'>[Container: node-exporter]</div><div style='font-size: 80%; margin-top:10px'>Host metrics on port 9100<br />(host network).</div>"]
+        122["<div style='font-weight: bold'>nextcloud-proxy</div><div style='font-size: 70%; margin-top: 0px'>[Container: Nginx Proxy Manager]</div><div style='font-size: 80%; margin-top:10px'>TLS-terminating reverse proxy<br />(80/443, admin UI on 81).<br />Configured through its REST<br />API by deploy.yml.</div>"]
+        style 122 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
+        123["<div style='font-weight: bold'>nextcloud-app</div><div style='font-size: 70%; margin-top: 0px'>[Container: Nextcloud (Apache)]</div><div style='font-size: 80%; margin-top:10px'>Nextcloud; readiness is<br />status.php.</div>"]
         style 123 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-        124["<div style='font-weight: bold'>nextcloud-vector</div><div style='font-size: 70%; margin-top: 0px'>[Container: Vector]</div><div style='font-size: 80%; margin-top:10px'>Ships journald and container<br />logs; disk buffer, HTTPS +<br />basic auth.</div>"]
-        style 124 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-        125["<div style='font-weight: bold'>nextcloud-docker-proxy</div><div style='font-size: 70%; margin-top: 0px'>[Container: tecnativa/docker-socket-proxy]</div><div style='font-size: 80%; margin-top:10px'>Read-only Docker socket proxy<br />(CONTAINERS=1) on an internal<br />network, so Vector can read<br />container logs.</div>"]
+        125["<div style='font-weight: bold'>resetdates app</div><div style='font-size: 70%; margin-top: 0px'>[Container: Nextcloud app, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Custom Nextcloud app in<br />custom_apps<br />(nextcloud-apps/resetdates):<br />a Reset dates entry in the<br />Files menu that sets the<br />creation and modification<br />dates of a file, or of a<br />folder and everything in it,<br />to now<br />(with_reset_dates_app).</div>"]
         style 125 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
+        127[("<div style='font-weight: bold'>nextcloud-mariadb</div><div style='font-size: 70%; margin-top: 0px'>[Container: MariaDB]</div><div style='font-size: 80%; margin-top:10px'>Nextcloud's database; also<br />holds the proxy's<br />configuration.</div>")]
+        style 127 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
+        130[("<div style='font-weight: bold'>nextcloud-redis</div><div style='font-size: 70%; margin-top: 0px'>[Container: Redis]</div><div style='font-size: 80%; margin-top:10px'>File locking and sessions.</div>")]
+        style 130 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
+        132["<div style='font-weight: bold'>nextcloud-node-exporter</div><div style='font-size: 70%; margin-top: 0px'>[Container: node-exporter]</div><div style='font-size: 80%; margin-top:10px'>Host metrics on port 9100<br />(host network).</div>"]
+        style 132 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
+        133["<div style='font-weight: bold'>nextcloud-vector</div><div style='font-size: 70%; margin-top: 0px'>[Container: Vector]</div><div style='font-size: 80%; margin-top:10px'>Ships journald and container<br />logs; disk buffer, HTTPS +<br />basic auth.</div>"]
+        style 133 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
+        134["<div style='font-weight: bold'>nextcloud-docker-proxy</div><div style='font-size: 70%; margin-top: 0px'>[Container: tecnativa/docker-socket-proxy]</div><div style='font-size: 80%; margin-top:10px'>Read-only Docker socket proxy<br />(CONTAINERS=1) on an internal<br />network, so Vector can read<br />container logs.</div>"]
+        style 134 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
       end
 
-      127["<div style='font-weight: bold'>nextcloud-stack.service</div><div style='font-size: 70%; margin-top: 0px'>[Infrastructure Node: systemd]</div><div style='font-size: 80%; margin-top:10px'>Starts the stack at boot.</div>"]
-      style 127 fill:#ffffff,stroke:#b2b2b2,color:#333333
-      128["<div style='font-weight: bold'>nextcloud-update-check</div><div style='font-size: 70%; margin-top: 0px'>[Container: cron, systemd, Python]</div><div style='font-size: 80%; margin-top:10px'>On a cron schedule<br />(update_check_cron): compares<br />the deployed commit with the<br />head of main on GitHub and<br />sends the pending commits to<br />Telegram, once per new head<br />(update_check_enabled, prod<br />by default).</div>"]
-      style 128 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
+      136["<div style='font-weight: bold'>nextcloud-stack.service</div><div style='font-size: 70%; margin-top: 0px'>[Infrastructure Node: systemd]</div><div style='font-size: 80%; margin-top:10px'>Starts the stack at boot.</div>"]
+      style 136 fill:#ffffff,stroke:#b2b2b2,color:#333333
+      137["<div style='font-weight: bold'>nextcloud-update-check</div><div style='font-size: 70%; margin-top: 0px'>[Container: cron, systemd, Python]</div><div style='font-size: 80%; margin-top:10px'>On a cron schedule<br />(update_check_cron): compares<br />the deployed commit with the<br />head of main on GitHub and<br />sends the pending commits to<br />Telegram, once per new head<br />(update_check_enabled, prod<br />by default).</div>"]
+      style 137 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
     end
 
-    subgraph 129 ["Monitoring hub host"]
-      style 129 fill:#ffffff,stroke:#444444,color:#444444
+    subgraph 138 ["Monitoring hub host"]
+      style 138 fill:#ffffff,stroke:#444444,color:#444444
 
-      130["<div style='font-weight: bold'>Monitoring hub</div><div style='font-size: 70%; margin-top: 0px'>[Infrastructure Node: see the dev environment]</div><div style='font-size: 80%; margin-top:10px'>Victoria-metrics scrapes this<br />host; Vector ships logs to<br />victoria-logs.</div>"]
-      style 130 fill:#ffffff,stroke:#b2b2b2,color:#333333
+      139["<div style='font-weight: bold'>Monitoring hub</div><div style='font-size: 70%; margin-top: 0px'>[Infrastructure Node: see the dev environment]</div><div style='font-size: 80%; margin-top:10px'>Victoria-metrics scrapes this<br />host; Vector ships logs to<br />victoria-logs.</div>"]
+      style 139 fill:#ffffff,stroke:#b2b2b2,color:#333333
     end
 
-    115-. "<div>Proxies to</div><div style='font-size: 70%'>[HTTP 80]</div>" .->116
-    115-. "<div>Stores its config</div><div style='font-size: 70%'>[SQL]</div>" .->118
-    116-. "<div>Reads and writes</div><div style='font-size: 70%'>[SQL]</div>" .->118
-    116-. "<div>Locks and sessions</div><div style='font-size: 70%'>[Redis]</div>" .->121
-    124-. "<div>Reads container logs</div><div style='font-size: 70%'>[HTTP, logs-network]</div>" .->125
+    122-. "<div>Proxies to</div><div style='font-size: 70%'>[HTTP 80]</div>" .->123
+    125-. "<div>Sets the dates, recursively<br />for folders</div><div style='font-size: 70%'>[WebDAV PROPPATCH/PROPFIND]</div>" .->123
+    122-. "<div>Stores its config</div><div style='font-size: 70%'>[SQL]</div>" .->127
+    123-. "<div>Reads and writes</div><div style='font-size: 70%'>[SQL]</div>" .->127
+    123-. "<div>Locks and sessions</div><div style='font-size: 70%'>[Redis]</div>" .->130
+    133-. "<div>Reads container logs</div><div style='font-size: 70%'>[HTTP, logs-network]</div>" .->134
 
   end

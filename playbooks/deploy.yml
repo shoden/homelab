@@ -463,6 +463,9 @@
           command: "{{ occ_helper }} config:app:set --value false firstrunwizard wizard_enabled"
           when: firstrunwizard_current.rc != 0 or firstrunwizard_current.stdout != 'false'
 
+        - name: Install the Reset dates app (Files menu entry)
+          include_tasks: tasks/reset_dates_app.yml
+
         # The account the end-to-end test logs in with
         - name: Create the Nextcloud test account
           include_tasks: tasks/test_account.yml
@@ -477,14 +480,14 @@
         # Last step: log in to the deployed Nextcloud with a real browser. A failure fails the run (the deployment
         # itself is done by then; nothing is rolled back). Skip it with --skip-tags e2e. It only runs when the
         # deploy changed something that can affect Nextcloud (stack restarted, Nextcloud settings, test account,
-        # NPM certificate or proxy hosts) or a repair was requested; -e e2e_force=true runs it regardless.
+        # NPM certificate or proxy hosts, the Reset dates app) or a repair was requested; -e e2e_force=true runs it regardless.
         - name: End-to-end test of the deployed Nextcloud
           include_tasks: tasks/e2e.yml
           when:
             - not ansible_check_mode
             - e2e_force | bool or stack_config_changed | bool or run_repair | bool
               or system_config_set is changed or test_user_info.rc | default(0) != 0
-              or npm_changed | default(false) | bool
+              or npm_changed | default(false) | bool or reset_dates_changed | default(false) | bool
           tags: e2e
 
         - name: Display deployment information

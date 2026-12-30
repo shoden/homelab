@@ -26,6 +26,7 @@ playbooks/
   templates/             env.j2, docker-compose.yml.j2, apache-hsts.conf.j2
   tasks/                 steps shared by several playbooks
   group_vars/all/        defaults.yml: project defaults
+nextcloud-apps/resetdates/   custom Nextcloud app: "Reset dates" in the Files menu (built and installed by deploy.yml)
 inventory.example/       templates for your site settings: prod/ and dev/ (copy them to inventory/, which is gitignored)
 renovate.json, renovate.sh, .github/workflows/   dependency updates
 doc/                     extra documentation; doc/architecture/ has the C4 diagrams (Structurizr)
@@ -35,7 +36,7 @@ architecture.sh          serve | check | export the architecture diagrams
 
 ## Vulnerability scan
 
-[Trivy](https://trivy.dev) scans the container images in the compose template and the `e2e/` npm lockfile, in CI (`.github/workflows/trivy.yml`: pull requests, pushes to main, weekly) and locally with `./trivy.sh` (needs Docker). All findings go to the repository's Security tab; the check fails only on CRITICAL vulnerabilities that have a fix. Accepted findings: `.trivyignore.yaml`.
+[Trivy](https://trivy.dev) scans the container images in the compose template and the npm lockfiles (`e2e/`, `nextcloud-apps/`), in CI (`.github/workflows/trivy.yml`: pull requests, pushes to main, weekly) and locally with `./trivy.sh` (needs Docker). All findings go to the repository's Security tab; the check fails only on CRITICAL vulnerabilities that have a fix. Accepted findings: `.trivyignore.yaml`.
 
 ## Architecture
 
@@ -179,7 +180,7 @@ secretspec run --profile prod -- ansible-playbook -i inventory/prod playbooks/de
 
 ### End-to-end test
 
-`deploy.yml` ends by checking that the deployment really works as a user would use it. It logs in to Nextcloud with a real browser ([Playwright](https://playwright.dev), Chromium only), uploads a small file through the Files app, checks over WebDAV that it arrived, and deletes it again. A failed test **fails the run** (the deployment is already done, nothing is rolled back) and prints the failing step and where the screenshot and page snapshot are.
+`deploy.yml` ends by checking that the deployment really works as a user would use it. It logs in to Nextcloud with a real browser ([Playwright](https://playwright.dev), Chromium only), uploads a small file through the Files app, checks over WebDAV that it arrived, and deletes it again. Where the Reset dates app is installed it also creates a folder tree dated 2001, clicks **Reset dates** on the folder and checks that every item in it has new dates. A failed test **fails the run** (the deployment is already done, nothing is rolled back) and prints the failing step and where the screenshot and page snapshot are.
 
 - **Account:** the test logs in with a dedicated, non-admin account that `deploy.yml` creates (quota 100 MB). Its credentials are two secrets, per environment: `NEXTCLOUD_TEST_USER` (letters, digits, `.` `_` `-`) and `NEXTCLOUD_TEST_PASSWORD` (12+ characters, the same character rules as the other passwords). An existing account keeps its password unless you run with `-e e2e_reset_password=true`.
 - **Where it runs:** on the machine you deploy from, not on the host: Chromium does not belong on a Raspberry Pi, and going through `https://<nextcloud_domain>` also tests DNS, the NPM certificate and the proxy host. That machine needs Node (`mise install`, or any recent Node) and must reach the domain. The first run installs the npm packages and Chromium; on a Linux machine missing the browser's system libraries run once `cd e2e && npx playwright install --with-deps chromium`.
@@ -202,10 +203,17 @@ The playbook is idempotent. A rerun with no changes causes no downtime and repor
 9. Applies Nextcloud settings, changing each one only if it differs from the current value:
    - `config:system` settings from the `nextcloud_system_config` variable (override it in your inventory to change them): maintenance window starting at 01:00, no demo files for new users, and `overwrite.cli.url`
    - turns off the first-run wizard
+10. Installs the Reset dates app (see below) and creates the end-to-end test account.
 
 The HSTS header comes from `apache-hsts.conf`, which is mounted read-only into the container's `conf-enabled/`. It stays active when the container is recreated.
 
 When it finishes, successfully or not, it sends a Telegram message (if the `TELEGRAM_*` secrets are set). The message lists the commits that are new on that host since its last successful deploy, which the host records in `/opt/nextcloud/deployed-commit`. At most `deploy_audit_max_commits` (20) are listed. The first deploy with this feature, and the first after `clean_install`, have no record to compare with. A failed deploy does not update it, so the next one lists those commits again; `restore.yml` does not update it either.
+
+### Reset dates (Files menu)
+
+The Files app's actions menu (the three dots on a file or folder) has a **Reset dates** entry: it sets the creation and modification dates to now. On a folder it does the same to the folder and everything in it, recursively; with several items selected it resets them all. It only works on items you may edit; if some inside a folder are read-only (for example a share you cannot change), the others are still reset, the action reports "failed", and the browser console lists what was skipped.
+
+It is a small custom Nextcloud app in `nextcloud-apps/resetdates/` (TypeScript, everything over WebDAV as the logged-in user). `deploy.yml` builds its script on the machine you deploy from (needs Node, like the end-to-end test), copies it into the container's `custom_apps/` and enables it; set `with_reset_dates_app: false` in an inventory to remove it. When you change the app, raise `<version>` in `appinfo/info.xml` so browsers load the new script. It is limited to Nextcloud 35 (`max-version` in the same file): after a major upgrade, check it on dev and raise the limit.
 
 ### Update check: is prod behind GitHub?
 

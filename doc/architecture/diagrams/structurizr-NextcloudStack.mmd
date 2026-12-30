@@ -14,48 +14,53 @@ graph LR
     style 5 fill:#8a8f98,stroke:#60646a,color:#ffffff
     6["<div style='font-weight: bold'>GitHub / Renovate</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Hosts the repository;<br />Renovate proposes container<br />image updates.</div>"]
     style 6 fill:#8a8f98,stroke:#60646a,color:#ffffff
-    36["<div style='font-weight: bold'>Deployment tooling</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Ansible project that deploys<br />and operates the stacks over<br />SSH.</div>"]
-    style 36 fill:#2b6cb0,stroke:#1e4b7b,color:#ffffff
+    39["<div style='font-weight: bold'>Deployment tooling</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Ansible project that deploys<br />and operates the stacks over<br />SSH.</div>"]
+    style 39 fill:#2b6cb0,stroke:#1e4b7b,color:#ffffff
 
     subgraph 8 ["Nextcloud stack"]
       style 8 fill:#ffffff,stroke:#1e4b7b,color:#1e4b7b
 
       10["<div style='font-weight: bold'>nextcloud-app</div><div style='font-size: 70%; margin-top: 0px'>[Container: Nextcloud (Apache)]</div><div style='font-size: 80%; margin-top:10px'>Nextcloud; readiness is<br />status.php.</div>"]
       style 10 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-      11[("<div style='font-weight: bold'>nextcloud-mariadb</div><div style='font-size: 70%; margin-top: 0px'>[Container: MariaDB]</div><div style='font-size: 80%; margin-top:10px'>Nextcloud's database; also<br />holds the proxy's<br />configuration.</div>")]
+      11["<div style='font-weight: bold'>resetdates app</div><div style='font-size: 70%; margin-top: 0px'>[Container: Nextcloud app, TypeScript]</div><div style='font-size: 80%; margin-top:10px'>Custom Nextcloud app in<br />custom_apps<br />(nextcloud-apps/resetdates):<br />a Reset dates entry in the<br />Files menu that sets the<br />creation and modification<br />dates of a file, or of a<br />folder and everything in it,<br />to now<br />(with_reset_dates_app).</div>"]
       style 11 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-      12[("<div style='font-weight: bold'>nextcloud-redis</div><div style='font-size: 70%; margin-top: 0px'>[Container: Redis]</div><div style='font-size: 80%; margin-top:10px'>File locking and sessions.</div>")]
+      12[("<div style='font-weight: bold'>nextcloud-mariadb</div><div style='font-size: 70%; margin-top: 0px'>[Container: MariaDB]</div><div style='font-size: 80%; margin-top:10px'>Nextcloud's database; also<br />holds the proxy's<br />configuration.</div>")]
       style 12 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-      13["<div style='font-weight: bold'>nextcloud-node-exporter</div><div style='font-size: 70%; margin-top: 0px'>[Container: node-exporter]</div><div style='font-size: 80%; margin-top:10px'>Host metrics on port 9100<br />(host network).</div>"]
+      13[("<div style='font-weight: bold'>nextcloud-redis</div><div style='font-size: 70%; margin-top: 0px'>[Container: Redis]</div><div style='font-size: 80%; margin-top:10px'>File locking and sessions.</div>")]
       style 13 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-      14["<div style='font-weight: bold'>nextcloud-vector</div><div style='font-size: 70%; margin-top: 0px'>[Container: Vector]</div><div style='font-size: 80%; margin-top:10px'>Ships journald and container<br />logs; disk buffer, HTTPS +<br />basic auth.</div>"]
+      14["<div style='font-weight: bold'>nextcloud-node-exporter</div><div style='font-size: 70%; margin-top: 0px'>[Container: node-exporter]</div><div style='font-size: 80%; margin-top:10px'>Host metrics on port 9100<br />(host network).</div>"]
       style 14 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-      15["<div style='font-weight: bold'>nextcloud-docker-proxy</div><div style='font-size: 70%; margin-top: 0px'>[Container: tecnativa/docker-socket-proxy]</div><div style='font-size: 80%; margin-top:10px'>Read-only Docker socket proxy<br />(CONTAINERS=1) on an internal<br />network, so Vector can read<br />container logs.</div>"]
+      15["<div style='font-weight: bold'>nextcloud-vector</div><div style='font-size: 70%; margin-top: 0px'>[Container: Vector]</div><div style='font-size: 80%; margin-top:10px'>Ships journald and container<br />logs; disk buffer, HTTPS +<br />basic auth.</div>"]
       style 15 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-      16["<div style='font-weight: bold'>nextcloud-update-check</div><div style='font-size: 70%; margin-top: 0px'>[Container: cron, systemd, Python]</div><div style='font-size: 80%; margin-top:10px'>On a cron schedule<br />(update_check_cron): compares<br />the deployed commit with the<br />head of main on GitHub and<br />sends the pending commits to<br />Telegram, once per new head<br />(update_check_enabled, prod<br />by default).</div>"]
+      16["<div style='font-weight: bold'>nextcloud-docker-proxy</div><div style='font-size: 70%; margin-top: 0px'>[Container: tecnativa/docker-socket-proxy]</div><div style='font-size: 80%; margin-top:10px'>Read-only Docker socket proxy<br />(CONTAINERS=1) on an internal<br />network, so Vector can read<br />container logs.</div>"]
       style 16 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
-      17["<div style='font-weight: bold'>nextcloud-stack.service</div><div style='font-size: 70%; margin-top: 0px'>[Container: systemd, docker-compose]</div><div style='font-size: 80%; margin-top:10px'>systemd oneshot unit:<br />docker-compose up -d at boot,<br />down at shutdown. Restarted<br />by a deploy only if its<br />config changed.</div>"]
+      17["<div style='font-weight: bold'>nextcloud-update-check</div><div style='font-size: 70%; margin-top: 0px'>[Container: cron, systemd, Python]</div><div style='font-size: 80%; margin-top:10px'>On a cron schedule<br />(update_check_cron): compares<br />the deployed commit with the<br />head of main on GitHub and<br />sends the pending commits to<br />Telegram, once per new head<br />(update_check_enabled, prod<br />by default).</div>"]
       style 17 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
+      18["<div style='font-weight: bold'>nextcloud-stack.service</div><div style='font-size: 70%; margin-top: 0px'>[Container: systemd, docker-compose]</div><div style='font-size: 80%; margin-top:10px'>systemd oneshot unit:<br />docker-compose up -d at boot,<br />down at shutdown. Restarted<br />by a deploy only if its<br />config changed.</div>"]
+      style 18 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
       9["<div style='font-weight: bold'>nextcloud-proxy</div><div style='font-size: 70%; margin-top: 0px'>[Container: Nginx Proxy Manager]</div><div style='font-size: 80%; margin-top:10px'>TLS-terminating reverse proxy<br />(80/443, admin UI on 81).<br />Configured through its REST<br />API by deploy.yml.</div>"]
       style 9 fill:#3f84c6,stroke:#2c5c8a,color:#ffffff
     end
 
-    6-. "<div>Renovate opens pull requests<br />for image tags</div><div style='font-size: 70%'>[Pull request]</div>" .->36
+    9-. "<div>DNS-01 challenge records</div><div style='font-size: 70%'>[HTTPS API]</div>" .->4
+    6-. "<div>Renovate opens pull requests<br />for image tags</div><div style='font-size: 70%'>[Pull request]</div>" .->39
     2-. "<div>Browses and syncs</div><div style='font-size: 70%'>[HTTPS 443]</div>" .->9
     9-. "<div>Proxies to</div><div style='font-size: 70%'>[HTTP 80]</div>" .->10
-    10-. "<div>Reads and writes</div><div style='font-size: 70%'>[SQL]</div>" .->11
-    10-. "<div>Locks and sessions</div><div style='font-size: 70%'>[Redis]</div>" .->12
-    9-. "<div>Stores its config</div><div style='font-size: 70%'>[SQL]</div>" .->11
-    14-. "<div>Reads container logs</div><div style='font-size: 70%'>[HTTP, logs-network]</div>" .->15
-    36-. "<div>Installs, restarts, stops</div><div style='font-size: 70%'>[SSH, sudo]</div>" .->17
-    36-. "<div>occ commands, maintenance<br />mode, backup, restore</div><div style='font-size: 70%'>[docker exec over SSH]</div>" .->10
-    36-. "<div>Dumps and restores</div><div style='font-size: 70%'>[docker exec over SSH]</div>" .->11
-    36-. "<div>Creates certificate and proxy<br />hosts</div><div style='font-size: 70%'>[REST API]</div>" .->9
-    36-. "<div>Deploy OK / FAILED</div><div style='font-size: 70%'>[HTTPS]</div>" .->5
-    36-. "<div>Installs, with the deployed<br />commit</div><div style='font-size: 70%'>[SSH, sudo]</div>" .->16
-    16-. "<div>Reads the branch head and<br />compares it with the deployed<br />commit</div><div style='font-size: 70%'>[HTTPS API]</div>" .->6
-    16-. "<div>Commits not deployed yet</div><div style='font-size: 70%'>[HTTPS]</div>" .->5
+    10-. "<div>Reads and writes</div><div style='font-size: 70%'>[SQL]</div>" .->12
+    10-. "<div>Locks and sessions</div><div style='font-size: 70%'>[Redis]</div>" .->13
+    9-. "<div>Stores its config</div><div style='font-size: 70%'>[SQL]</div>" .->12
+    15-. "<div>Reads container logs</div><div style='font-size: 70%'>[HTTP, logs-network]</div>" .->16
+    2-. "<div>Clicks Reset dates</div><div style='font-size: 70%'>[Files app, browser]</div>" .->11
+    11-. "<div>Sets the dates, recursively<br />for folders</div><div style='font-size: 70%'>[WebDAV PROPPATCH/PROPFIND]</div>" .->10
+    39-. "<div>Installs, restarts, stops</div><div style='font-size: 70%'>[SSH, sudo]</div>" .->18
+    39-. "<div>occ commands, maintenance<br />mode, backup, restore</div><div style='font-size: 70%'>[docker exec over SSH]</div>" .->10
+    39-. "<div>Dumps and restores</div><div style='font-size: 70%'>[docker exec over SSH]</div>" .->12
+    39-. "<div>Creates certificate and proxy<br />hosts</div><div style='font-size: 70%'>[REST API]</div>" .->9
+    39-. "<div>Builds, copies into<br />custom_apps, enables</div><div style='font-size: 70%'>[SSH, occ]</div>" .->11
+    39-. "<div>Deploy OK / FAILED</div><div style='font-size: 70%'>[HTTPS]</div>" .->5
+    39-. "<div>Installs, with the deployed<br />commit</div><div style='font-size: 70%'>[SSH, sudo]</div>" .->17
+    17-. "<div>Reads the branch head and<br />compares it with the deployed<br />commit</div><div style='font-size: 70%'>[HTTPS API]</div>" .->6
+    17-. "<div>Commits not deployed yet</div><div style='font-size: 70%'>[HTTPS]</div>" .->5
     9-. "<div>Requests certificate</div><div style='font-size: 70%'>[ACME]</div>" .->3
-    9-. "<div>DNS-01 challenge records</div><div style='font-size: 70%'>[HTTPS API]</div>" .->4
 
   end

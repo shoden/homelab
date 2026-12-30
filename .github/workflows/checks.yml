@@ -27,3 +27,10 @@ jobs:
             ansible-playbook -i inventory.example/dev "$p" --syntax-check
             echo "::endgroup::"
           done
+      # deploy.yml builds the Reset dates app on the control machine: a dependency bump that breaks it fails here
+      - name: Build the Reset dates Nextcloud app
+        working-directory: nextcloud-apps/resetdates
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run build

@@ -1,7 +1,7 @@
 name: Trivy
 
 # Vulnerability scan (Aqua Security's Trivy) of the container images pinned in the compose template and of the
-# repository files (npm lockfile in e2e/, leaked secrets). Everything is reported to the Security tab (SARIF);
+# repository files (npm lockfiles in e2e/ and nextcloud-apps/, leaked secrets). Everything is reported to the Security tab (SARIF);
 # the job fails only on CRITICAL findings that have a fix. Locally: ./trivy.sh
 #
 # Actions are pinned to full commit SHAs (the comment has the release). Renovate can bump them.
@@ -12,6 +12,8 @@ on:
       - 'playbooks/templates/docker-compose.yml.j2'
       - 'e2e/package.json'
       - 'e2e/package-lock.json'
+      - 'nextcloud-apps/*/package.json'
+      - 'nextcloud-apps/*/package-lock.json'
       - '.trivyignore.yaml'
       - 'trivy.sh'
       - '.github/workflows/trivy.yml'
@@ -88,7 +90,7 @@ jobs:
       contents: read
       security-events: write
     env:
-      SKIP_DIRS: .git,e2e/node_modules,e2e/test-results,inventory,certs
+      SKIP_DIRS: .git,e2e/node_modules,e2e/test-results,nextcloud-apps/resetdates/node_modules,inventory,certs
       # everything in e2e/ (Playwright) is a devDependency, which Trivy skips by default
       TRIVY_INCLUDE_DEV_DEPS: 'true'
     steps:

@@ -1,0 +1,98 @@
+---
+# The "Reset dates" Nextcloud app (nextcloud-apps/resetdates): a Files menu entry that sets the creation and
+# modification dates of a file, or of a folder and everything in it, to now. Included by deploy.yml after Nextcloud is
+# up. with_reset_dates_app: false disables and removes it.
+#
+# The script is built on the machine you deploy from (Node from mise.toml, like the e2e test), then the app is copied
+# into the container's custom_apps directory (the Nextcloud volume, so backups include it) and enabled. Nothing here
+# touches .env or the compose file: it never restarts the stack. Sets reset_dates_changed for the e2e trigger.
+
+- name: Install the app's npm packages (build tools)
+  command: npm ci --no-audit --no-fund
+  args:
+    chdir: "{{ reset_dates_app_src }}"
+    creates: "{{ reset_dates_app_src }}/node_modules/.package-lock.json"
+  delegate_to: localhost
+  become: false
+  run_once: true
+  check_mode: false
+  when: with_reset_dates_app | bool
+
+# Always rebuilt (a few milliseconds, same output for the same sources): the copy below decides whether anything changed
+- name: Build the app's script
+  command: npm run build
+  args:
+    chdir: "{{ reset_dates_app_src }}"
+  changed_when: false
+  delegate_to: localhost
+  become: false
+  run_once: true
+  check_mode: false
+  when: with_reset_dates_app | bool
+
+# www-data in the Nextcloud image is uid/gid 33
+- name: Ensure the app directory exists
+  file:
+    path: "{{ reset_dates_app_dir }}"
+    state: directory
+    owner: '33'
+    group: '33'
+    mode: '0755'
+  when: with_reset_dates_app | bool
+
+- name: Copy the app into custom_apps
+  copy:
+    src: "{{ reset_dates_app_src }}/{{ item }}"
+    dest: "{{ reset_dates_app_dir }}/"
+    owner: '33'
+    group: '33'
+    mode: u=rwX,g=rX,o=rX
+    directory_mode: '0755'
+  loop: [appinfo, lib, js]
+  register: reset_dates_files
+  when: with_reset_dates_app | bool
+
+- name: Read the enabled apps
+  command: "{{ occ_helper }} app:list --output=json"
+  register: reset_dates_apps
+  changed_when: false
+  check_mode: false
+
+- name: Enable the app
+  command: "{{ occ_helper }} app:enable {{ reset_dates_app_id }}"
+  register: reset_dates_enable
+  when:
+    - with_reset_dates_app | bool
+    - reset_dates_app_id not in (reset_dates_apps.stdout | from_json).enabled
+
+# A new <version> in appinfo/info.xml makes Nextcloud wait for an upgrade (every page says "update needed") until
+# occ upgrade runs; it only updates this app's version, the rest is already current.
+- name: Check whether the new app version needs an upgrade
+  command: "{{ occ_helper }} status --output=json"
+  register: reset_dates_status
+  changed_when: false
+  check_mode: false
+  when: reset_dates_files is changed
+
+- name: Upgrade to the new app version
+  command: "{{ occ_helper }} upgrade --no-interaction"
+  when:
+    - reset_dates_files is changed
+    - (reset_dates_status.stdout | from_json).needsDbUpgrade | default(false) | bool
+
+- name: Disable the app (with_reset_dates_app is false)
+  command: "{{ occ_helper }} app:disable {{ reset_dates_app_id }}"
+  when:
+    - not (with_reset_dates_app | bool)
+    - reset_dates_app_id in (reset_dates_apps.stdout | from_json).enabled
+
+- name: Remove the app (with_reset_dates_app is false)
+  file:
+    path: "{{ reset_dates_app_dir }}"
+    state: absent
+  register: reset_dates_removed
+  when: not (with_reset_dates_app | bool)
+
+- name: Remember whether the app changed (runs the e2e test)
+  set_fact:
+    reset_dates_changed: "{{ reset_dates_files is changed or reset_dates_enable is changed }}"

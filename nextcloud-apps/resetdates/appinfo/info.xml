@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>resetdates</id>
+	<name>Reset dates</name>
+	<summary>Files menu entry that sets the creation and modification dates to now</summary>
+	<description>Adds "Reset dates" to the actions menu of the Files app. On a file it sets the creation and modification
+dates to the current time; on a folder it does the same to the folder and everything in it (recursively). It is part of
+the homelab repository (nextcloud-apps/resetdates) and deployed by deploy.yml; it is not published in the app store.</description>
+	<!-- Bump it whenever the app changes: the browser caches the script by app version, and deploy.yml then runs
+	     occ upgrade for the new version. -->
+	<version>1.0.0</version>
+	<licence>agpl</licence>
+	<author>homelab</author>
+	<namespace>ResetDates</namespace>
+	<category>files</category>
+	<dependencies>
+		<!-- the Files app API (@nextcloud/files v4) may change with a major upgrade: check it on dev, then raise it -->
+		<nextcloud min-version="35" max-version="35"/>
+	</dependencies>
+</info>

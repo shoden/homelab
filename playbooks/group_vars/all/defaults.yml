@@ -133,6 +133,16 @@ deploy_commit_file: "{{ nextcloud_base_dir }}/deployed-commit"
 # deploy_audit_max_commits: commits listed in the Telegram message before "and N more" (a message holds 4096 characters)
 deploy_audit_max_commits: 20
 
+# --- Reset dates app (tasks/reset_dates_app.yml, source in nextcloud-apps/resetdates) --------------------------
+# A "Reset dates" entry in the Files app's actions menu: sets the creation and modification dates of a file, or of a
+# folder and everything in it, to now. false disables it and removes it from custom_apps.
+with_reset_dates_app: true
+reset_dates_app_id: resetdates
+# on the machine you deploy from (the script is built there with npm)
+reset_dates_app_src: "{{ playbook_dir }}/../nextcloud-apps/resetdates"
+# on the host: custom_apps inside the Nextcloud volume
+reset_dates_app_dir: "{{ nextcloud_data_dir }}/custom_apps/{{ reset_dates_app_id }}"
+
 # --- Update check (tasks/update_check.yml) ---------------------------------------------------------------------
 # A cron job on the host compares deploy_commit_file with the head of update_check_branch on GitHub and sends the
 # commits not deployed yet to Telegram (once per new head: no repeat until the branch moves again). On by default for
